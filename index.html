@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#5e1a28">
+<meta name="description" content="Statio: concentración para estudiar, leer, preparar la homilía, una charla y orar.">
+<title>Statio · Concentración</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE: sereno, cercano, monástico; pocas palabras, mucho aire.
+   IDEA: un breviario/estola: cada sesión es una "statio", un estar en tu puesto.
+   PICTURE: el anillo del tiempo como una lámpara que se consume; en Oración, una llama.
+   COLOUR and TYPE: piedra clara, vino litúrgico dominante, oro de cáliz como acento; Cormorant + Inter.
+   LAYOUT: una sola columna centrada, pensada para celular y tablet; barra inferior. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f5f2ec,#151214);--card:light-dark(#ffffff,#211c1f);--ink:light-dark(#1e1a1b,#f1ebe6);
+--mute:light-dark(#6d6466,#a99fa2);--line:light-dark(#e3ddd4,#352d31);
+--wine:light-dark(#5e1a28,#c2566b);--gold:#c4932f;--soft:light-dark(#efe6e1,#2b2226)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,8vw,48px)}h2{font-size:30px}h3{font-size:22px}
+main{max-width:720px;margin:0 auto;padding:22px 18px 110px}
+.mute{color:var(--mute)}.sm{font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.stack>*+*{margin-top:14px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:46px;padding:10px 16px;background:var(--soft);font-weight:500}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn-main{background:var(--wine);color:#fff;font-weight:600;width:100%;font-size:17px}
+.btn-ghost{background:transparent;border:1px solid var(--line)}
+input[type=text],input[type=number],textarea{width:100%;font-size:16px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:11px 13px}
+textarea{min-height:84px;resize:vertical}
+label{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1 1 auto}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:var(--card);min-height:44px;border-radius:99px;padding:8px 16px}
+.chip.on{background:var(--wine);color:#fff;border-color:var(--wine)}
+/* Inicio */
+.hero{display:grid;gap:6px;margin:8px 0 22px}
+.week{display:flex;gap:8px;margin-top:12px}
+.day{flex:1;text-align:center;font-size:13px;color:var(--mute)}
+.day i{display:block;margin:6px auto 0;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line)}
+.day.done i{background:var(--gold);border-color:var(--gold)}
+.day.today{color:var(--ink);font-weight:600}
+.modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.mode{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;min-height:118px;display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden}
+.mode::after{content:"";position:absolute;right:-18px;top:-18px;width:64px;height:64px;border-radius:50%;background:var(--mc);opacity:.16}
+.mode b{font-family:"Cormorant Garamond",Georgia,serif;font-size:24px;font-weight:700;color:var(--mc)}
+.mode span{font-size:14px;color:var(--mute);font-weight:400}
+.five{display:flex;align-items:center;gap:14px;margin-top:16px;background:var(--wine);color:#fff;border-radius:18px;padding:16px;width:100%;text-align:left}
+.five strong{font-size:18px;display:block}.five small{opacity:.85;font-size:14px;font-weight:400}
+.five .dot{flex:0 0 52px;height:52px;border-radius:50%;border:3px solid var(--gold);display:grid;place-items:center;font-family:"Cormorant Garamond",serif;font-size:24px;font-weight:700}
+/* Sesión */
+.ses-head{text-align:center}
+.ring{position:relative;width:min(78vw,320px);aspect-ratio:1;margin:18px auto 8px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .t{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring .t b{font:600 clamp(48px,14vw,70px)/1 Inter,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.ring .t span{display:block;font-size:14px;color:var(--mute);margin-top:6px}
+.flame{transform-origin:50% 90%;animation:fl 3.2s ease-in-out infinite}
+@keyframes fl{0%,100%{transform:scale(1,1)}50%{transform:scale(.94,1.05)}}
+@media (prefers-reduced-motion:reduce){.flame{animation:none}}
+.ctrl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.steps{counter-reset:s}
+.step{border-top:1px solid var(--line);padding:12px 0}
+.step:first-child{border-top:0}
+.step summary{cursor:pointer;font-weight:600;list-style:none;display:flex;gap:10px;align-items:flex-start;min-height:30px}
+.step summary::before{counter-increment:s;content:counter(s);flex:0 0 26px;height:26px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-size:13px}
+.step.ok summary::before{content:"✓";background:var(--gold);color:#fff}
+.step textarea{margin-top:10px;min-height:70px}
+.park li{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.park ul{list-style:none;margin:8px 0 0;padding:0}
+.park input[type=checkbox]{width:22px;height:22px;accent-color:var(--wine)}
+.park .done span{text-decoration:line-through;color:var(--mute)}
+body.prayer{--bg:#120f12;--card:#1c171b;--ink:#efe7df;--mute:#a1979b;--line:#2f282c;--soft:#2a2226;--wine:#b5506a}
+/* Overlay fin */
+.sheet{position:fixed;inset:0;background:rgb(0 0 0/.45);display:none;align-items:flex-end;justify-content:center;z-index:20;padding:12px}
+.sheet.open{display:flex}
+.sheet .card{width:100%;max-width:520px;padding:22px}
+/* Reflexión */
+.stars{display:flex;gap:8px}.stars button{flex:1;padding:8px 0}
+.stars button.on{background:var(--gold);color:#1e1a1b}
+/* Historial */
+.bars .b{display:grid;grid-template-columns:90px 1fr 64px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.bars .track{height:12px;border-radius:99px;background:var(--soft);overflow:hidden}
+.bars .fill{height:100%;border-radius:99px}
+.bars .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hist details{border-bottom:1px solid var(--line);padding:12px 0}
+.hist summary{cursor:pointer;display:flex;justify-content:space-between;gap:10px;list-style:none}
+.hist summary b{font-weight:600}
+.hist .det{font-size:15px;margin-top:10px;white-space:pre-wrap}
+.empty{text-align:center;padding:26px 10px;color:var(--mute)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom));z-index:10}
+nav.tabs button{flex:1;background:transparent;font-size:14px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px}
+nav.tabs button.on{color:var(--wine);font-weight:600}
+nav.tabs svg{width:22px;height:22px}
+body.insession nav.tabs{display:none}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:30}
+.toast.show{opacity:1}
+.prep{display:flex;flex-wrap:wrap;gap:8px}
+a{color:var(--wine)}
+@media(min-width:760px){main{padding-top:40px}}
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite"></main>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="card stack" id="sheetBody"></div></div>
+<div class="toast" id="toast"></div>
+
+<nav class="tabs" id="tabs">
+  <button data-v="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3c2 3 4 4.5 4 7.5a4 4 0 0 1-8 0C8 7.5 10 6 12 3z"/><path d="M6 21h12"/></svg>Inicio</button>
+  <button data-v="hist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>Camino</button>
+  <button data-v="park"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg>Pendientes</button>
+  <button data-v="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>Ajustes</button>
+</nav>
+
+<script>
+{
+/* ---------- Datos ---------- */
+const MODES={
+ estudio:{n:'Estudio',c:'#2f5d8a',d:25,durs:[15,25,45,60],brk:5,desc:'Bloques de foco con pausas',
+   q:['¿Qué aprendí o avancé?','¿Qué me distrajo y cómo lo manejé?','¿Qué ajusto la próxima vez?'],
+   intentPh:'Ej.: Leer el capítulo 3 de psicología del desarrollo y hacer el resumen'},
+ lectura:{n:'Lectura',c:'#7a5a1e',d:30,durs:[15,30,45,60],desc:'Leer con calma y registrar',pages:true,
+   q:['¿Qué idea me quedó de lo leído?','¿Qué me distrajo?','¿Qué haré con esto (aplicar, compartir, releer)?'],
+   intentPh:'Ej.: Avanzar 20 páginas de mi libro'},
+ homilia:{n:'Homilía',c:'#5e1a28',d:45,durs:[30,45,60,90],desc:'De la Palabra a la gente',
+   link:['Abrir las lecturas del día','https://www.vaticannews.va/es/evangelio-de-hoy.html'],
+   steps:['Leer las lecturas del día, despacio y dos veces','¿Qué palabra o frase me tocó a mí primero?','La idea central, en una sola frase','¿Qué le dice esto a mi gente hoy (el campo, la familia, los jóvenes)?','Una imagen o ejemplo concreto de la vida','Estructura: inicio, desarrollo y cierre','Una invitación concreta para la semana'],
+   q:['¿Qué me dio el Señor para predicar?','¿Qué me costó o me distrajo?','¿Qué tengo pendiente antes de la Misa?'],
+   intentPh:'Ej.: Homilía del domingo'},
+ charla:{n:'Charla',c:'#2e6b5e',d:40,durs:[25,40,60,90],desc:'Preparar una charla o taller',
+   steps:['Objetivo: ¿qué quiero que se lleven?','Público: ¿quiénes son y qué están viviendo?','La idea central en una frase','Tres puntos, no más','Un ejemplo, testimonio o dinámica','Cierre y compromiso','Materiales: qué necesito llevar'],
+   q:['¿Qué quedó listo?','¿Qué me frenó?','¿Qué falta y cuándo lo hago?'],
+   intentPh:'Ej.: Charla para papás y padrinos de bautismo'},
+ oracion:{n:'Oración',c:'#4b3a78',d:15,durs:[10,15,20,30],desc:'Un estar sereno con el Señor',prayer:true,
+   link:['Abrir el Evangelio del día','https://www.vaticannews.va/es/evangelio-de-hoy.html'],
+   steps:['Lectio: leo despacio el texto','Meditatio: ¿qué me dice?','Oratio: ¿qué le digo yo?','Contemplatio: me quedo en silencio con Él','Actio: ¿a qué me mueve?'],
+   q:['¿Qué me dijo el Señor hoy?','¿Qué se movió en mi corazón? ¿Qué me distrajo?','¿A qué me comprometo hoy?'],
+   intentPh:'Ej.: Lectio con el Evangelio del día'}
+};
+const KEY='statio-v1';
+const blank={name:'',sound:true,wake:true,sessions:[],parked:[]};
+let S=load();
+function load(){try{const r=localStorage.getItem(KEY);return r?Object.assign({},blank,JSON.parse(r)):structuredClone(blank)}catch(e){return structuredClone(blank)}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const $=s=>document.querySelector(s);
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const app=$('#app');
+const pad=n=>String(n).padStart(2,'0');
+const dayKey=d=>{d=new Date(d);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200)}
+
+/* ---------- Sonido: campana suave ---------- */
+let AC=null;
+function bell(times=1){
+  if(!S.sound)return;
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+  for(let k=0;k<times;k++){const t0=AC.currentTime+k*1.6;
+    [[523.25,.5],[1046.5,.18],[1569.8,.08]].forEach(([f,v])=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;
+      g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v*.5,t0+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+3.2);
+      o.connect(g).connect(AC.destination);o.start(t0);o.stop(t0+3.3)})}}catch(e){}
+}
+let wakeLock=null;
+async function keepAwake(on){try{if(on&&S.wake&&'wakeLock' in navigator){wakeLock=await navigator.wakeLock.request('screen')}else if(!on&&wakeLock){await wakeLock.release();wakeLock=null}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cur&&cur.running)keepAwake(true)});
+
+/* ---------- Navegación ---------- */
+let view='home',cur=null,draft=null,tick=null;
+function go(v){view=v;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));render();window.scrollTo(0,0)}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+function render(){
+  document.body.classList.toggle('insession',view==='session'||view==='reflect');
+  document.body.classList.toggle('prayer',(view==='session'||view==='reflect')&&cur&&MODES[cur.mode].prayer);
+  ({home,plan,session,reflect,hist,park,set})[view]();
+}
+
+/* ---------- Inicio ---------- */
+function greeting(){const h=new Date().getHours();return h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches'}
+function weekDots(){
+  const now=new Date(),dow=(now.getDay()+6)%7,mon=new Date(now);mon.setDate(now.getDate()-dow);
+  const days=new Set(S.sessions.map(s=>dayKey(s.start)));const L=['L','M','X','J','V','S','D'];
+  return L.map((l,i)=>{const d=new Date(mon);d.setDate(mon.getDate()+i);const k=dayKey(d);
+    return `<div class="day ${days.has(k)?'done':''} ${i===dow?'today':''}">${l}<i></i></div>`}).join('');
+}
+function home(){
+  const today=S.sessions.filter(s=>dayKey(s.start)===dayKey(Date.now()));
+  const mins=Math.round(today.reduce((a,s)=>a+(s.secs||0),0)/60);
+  const pend=S.parked.filter(p=>!p.done).length;
+  app.innerHTML=`
+  <section class="hero">
+    <p class="mute sm" style="margin:0">${greeting()}${S.name?', '+esc(S.name):''}</p>
+    <h1>¿A qué te vas a dedicar ahora?</h1>
+    <p class="mute" style="margin:4px 0 0">${today.length?`Hoy llevas ${today.length} ${today.length===1?'sesión':'sesiones'} · ${mins} min de foco.`:'Una cosa a la vez. Elige y empieza.'}</p>
+    <div class="week" aria-label="Días con sesiones esta semana">${weekDots()}</div>
+  </section>
+  <div class="modes">${Object.entries(MODES).map(([k,m])=>`<button class="mode" style="--mc:${m.c}" data-m="${k}"><b>${m.n}</b><span>${m.desc}</span></button>`).join('')}</div>
+  <button class="five" id="five"><span class="dot">5</span><span><strong>Solo 5 minutos</strong><small>¿Te cuesta arrancar? Empieza poquito. Luego decides si sigues.</small></span></button>
+  ${pend?`<p class="sm mute" style="margin-top:18px">Tienes ${pend} ${pend===1?'pendiente estacionado':'pendientes estacionados'}. <a href="#" id="toPark">Verlos</a></p>`:''}`;
+  app.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{draft={mode:b.dataset.m,dur:MODES[b.dataset.m].d,prep:{}};go('plan')});
+  $('#five').onclick=()=>{draft={mode:'estudio',dur:5,five:true,prep:{}};go('plan')};
+  const tp=$('#toPark');if(tp)tp.onclick=e=>{e.preventDefault();go('park')};
+}
+
+/* ---------- Planificar ---------- */
+function plan(){
+  if(!draft)return go('home');
+  const m=MODES[draft.mode];
+  app.innerHTML=`
+  <button class="btn-ghost" id="back" style="margin-bottom:14px">← Volver</button>
+  <h2 style="color:${m.c}">${draft.five?'Solo 5 minutos':m.n}</h2>
+  <p class="mute" style="margin:6px 0 18px">${draft.five?'No tienes que terminar nada. Solo empezar.':'Antes de empezar, un minuto para decidir bien.'}</p>
+  <form id="f" class="stack">
+    ${draft.five?`<div><label>Modo</label><div class="row">${Object.entries(MODES).map(([k,x])=>`<button type="button" class="chip ${k===draft.mode?'on':''}" data-mode="${k}">${x.n}</button>`).join('')}</div></div>`:''}
+    <div><label for="intent">${m.prayer?'¿Cuál es mi intención?':'¿Qué voy a hacer?'}</label>
+      <input type="text" id="intent" placeholder="${esc(m.intentPh)}" value="${esc(draft.intent||'')}"></div>
+    <div><label for="first">Lo primero que haré al sentarme</label>
+      <input type="text" id="first" placeholder="${m.prayer?'Ej.: Hacer silencio y la señal de la cruz':'Ej.: Abrir el libro en la página 40'}" value="${esc(draft.first||'')}"></div>
+    ${draft.five?'':`<div><label for="ifthen">Si me distraigo, entonces…</label>
+      <input type="text" id="ifthen" placeholder="${m.prayer?'Ej.: …vuelvo a la frase que me tocó':'Ej.: …lo anoto en pendientes y sigo'}" value="${esc(draft.ifthen||'')}"></div>`}
+    ${draft.five?'':`<div><label>Tiempo</label><div class="row" id="durs">${m.durs.map(d=>`<button type="button" class="chip ${d===draft.dur?'on':''}" data-d="${d}">${d} min</button>`).join('')}</div></div>`}
+    <div><label>Preparo el lugar</label><div class="prep">${['Celular en silencio','Notificaciones fuera','Agua cerca',m.prayer?'Biblia a la mano':'Material listo'].map((p,i)=>`<button type="button" class="chip ${draft.prep[i]?'on':''}" data-p="${i}">${p}</button>`).join('')}</div></div>
+    ${m.link?`<p class="sm"><a href="${m.link[1]}" target="_blank" rel="noopener">${m.link[0]} ↗</a></p>`:''}
+    <button class="btn-main" type="submit">Empezar</button>
+  </form>`;
+  const keep=()=>{draft.intent=$('#intent').value;draft.first=$('#first').value;const it=$('#ifthen');if(it)draft.ifthen=it.value};
+  $('#back').onclick=()=>{draft=null;go('home')};
+  app.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{keep();draft.mode=b.dataset.mode;plan()});
+  app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{keep();draft.dur=+b.dataset.d;plan()});
+  app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{draft.prep[b.dataset.p]=!draft.prep[b.dataset.p];b.classList.toggle('on')});
+  $('#f').onsubmit=e=>{e.preventDefault();keep();start()};
+}
+function start(){
+  const m=MODES[draft.mode];
+  cur={id:Date.now(),mode:draft.mode,intent:draft.intent.trim()||(draft.five?'Solo empezar':m.n),first:draft.first.trim(),ifthen:(draft.ifthen||'').trim(),
+    five:!!draft.five,planned:draft.dur,start:Date.now(),secs:0,breaks:0,notes:{},done:{},distr:[],pages:{},
+    phase:'focus',running:true,remain:draft.dur*60,endAt:Date.now()+draft.dur*60*1000,showTime:!m.prayer};
+  draft=null;bell(m.prayer?3:1);keepAwake(true);view='session';render();runTick();
+}
+
+/* ---------- Sesión ---------- */
+function runTick(){clearInterval(tick);tick=setInterval(()=>{
+  if(!cur||!cur.running)return;
+  const left=Math.max(0,Math.round((cur.endAt-Date.now())/1000));
+  if(cur.phase==='focus'){cur.secs+=Math.max(0,cur.remain-left)}
+  cur.remain=left;paint();
+  if(left<=0){cur.running=false;bell(MODES[cur.mode].prayer?3:2);endSheet()}
+},500)}
+function fmt(s){return pad(Math.floor(s/60))+':'+pad(s%60)}
+function paint(){
+  const t=$('#tleft');if(!t)return;
+  const total=(cur.phase==='focus'?cur.planned:MODES.estudio.brk)*60;
+  const frac=total?cur.remain/total:0;const C=2*Math.PI*46;
+  const arc=$('#arc');if(arc)arc.setAttribute('stroke-dashoffset',String(C*(1-frac)));
+  t.textContent=fmt(cur.remain);
+  const fl=$('#flameG');if(fl)fl.style.opacity=String(.35+.65*frac);
+}
+function session(){
+  if(!cur)return go('home');
+  const m=MODES[cur.mode];const C=2*Math.PI*46;
+  const flame=`<svg viewBox="0 0 100 100" style="transform:none"><defs><radialGradient id="gl" cx="50%" cy="60%" r="50%"><stop offset="0" stop-color="#c4932f" stop-opacity=".35"/><stop offset="1" stop-color="#c4932f" stop-opacity="0"/></radialGradient><linearGradient id="fg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#c4932f"/><stop offset=".6" stop-color="#f0c766"/><stop offset="1" stop-color="#fff6d8"/></linearGradient></defs>
+    <circle cx="50" cy="52" r="46" fill="url(#gl)"/>
+    <g id="flameG"><path class="flame" d="M50 22c7 11 13 17 13 28a13 13 0 0 1-26 0c0-11 6-17 13-28z" fill="url(#fg)"/></g>
+    <rect x="42" y="66" width="16" height="22" rx="3" fill="#e9e1d2"/><rect x="49" y="62" width="2" height="5" fill="#3a2f28"/></svg>`;
+  app.innerHTML=`
+  <div class="ses-head">
+    <p class="sm" style="margin:0;color:${m.c};font-weight:600">${cur.phase==='break'?'Pausa':m.n}</p>
+    <h2 style="margin-top:4px">${esc(cur.intent)}</h2>
+    ${cur.first?`<p class="mute sm" style="margin:6px 0 0">Primero: ${esc(cur.first)}</p>`:''}
+  </div>
+  <div class="ring" id="ring">
+    ${m.prayer&&!cur.showTime?flame:`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="var(--soft)" stroke-width="4"/><circle id="arc" cx="50" cy="50" r="46" fill="none" stroke="${cur.phase==='break'?'#c4932f':m.c}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="0"/></svg>`}
+    <div class="t" ${m.prayer&&!cur.showTime?'style="align-items:end;padding-bottom:0"':''}><div><b id="tleft" ${m.prayer&&!cur.showTime?'style="display:none"':''}>${fmt(cur.remain)}</b>${m.prayer?'':`<span>${cur.running?(cur.phase==='break'?'Descansa los ojos y el cuerpo':'Una cosa a la vez'):'En pausa'}</span>`}</div></div>
+  </div>
+  ${m.prayer?`<p class="sm mute" style="text-align:center;margin:0"><a href="#" id="tog">${cur.showTime?'Ocultar el tiempo':'Ver el tiempo'}</a></p>`:''}
+  <div class="ctrl">
+    <button id="pp">${cur.running?'Pausar':'Seguir'}</button>
+    <button id="fin" class="btn-ghost">Terminar</button>
+  </div>
+  ${cur.ifthen?`<p class="sm" style="text-align:center;margin:0 0 14px"><span class="mute">Si me distraigo:</span> ${esc(cur.ifthen)}</p>`:''}
+  ${m.link?`<p class="sm" style="text-align:center"><a href="${m.link[1]}" target="_blank" rel="noopener">${m.link[0]} ↗</a></p>`:''}
+  ${m.steps?`<div class="card" style="margin-bottom:14px"><h3 style="margin-bottom:6px">${m.prayer?'Lectio divina':'Paso a paso'}</h3><div class="steps">${m.steps.map((s,i)=>`
+    <details class="step ${cur.done[i]?'ok':''}" ${i===firstOpen()?'open':''} data-i="${i}"><summary>${esc(s)}</summary>
+      <textarea data-n="${i}" placeholder="${m.prayer?'Si quieres, anota aquí…':'Tus apuntes…'}">${esc(cur.notes[i]||'')}</textarea>
+      <button type="button" class="btn-ghost sm" data-ok="${i}" style="margin-top:8px">${cur.done[i]?'Marcar como pendiente':'Listo, siguiente'}</button></details>`).join('')}</div></div>`:''}
+  ${m.pages?`<div class="card" style="margin-bottom:14px"><h3 style="margin-bottom:10px">Páginas</h3><div class="row">
+    <div><label for="pf" class="sm">Desde</label><input type="number" inputmode="numeric" id="pf" value="${esc(cur.pages.from||'')}"></div>
+    <div><label for="pt" class="sm">Hasta</label><input type="number" inputmode="numeric" id="pt" value="${esc(cur.pages.to||'')}"></div></div>
+    <label for="ln" class="sm" style="margin-top:12px">Notas de lectura</label><textarea id="ln" placeholder="Frases, ideas, preguntas…">${esc(cur.notes.lect||'')}</textarea></div>`:''}
+  ${!m.steps&&!m.pages?`<div class="card" style="margin-bottom:14px"><label for="ln">Apuntes rápidos</label><textarea id="ln" placeholder="Lo que vayas sacando…">${esc(cur.notes.lect||'')}</textarea></div>`:''}
+  <div class="card park"><h3>Estacionar una distracción</h3>
+    <p class="sm mute" style="margin:4px 0 10px">¿Se te cruzó algo? Anótalo aquí y vuelve. No lo pierdes.</p>
+    <form id="pk" class="row"><input type="text" id="pkt" placeholder="Ej.: Llamar a Don Pedro" style="flex:1 1 200px"><button style="flex:0 0 auto">Anotar</button></form>
+    <ul>${cur.distr.map(d=>`<li><span>${esc(d)}</span></li>`).join('')}</ul></div>`;
+  paint();
+  $('#pp').onclick=()=>{if(cur.running){cur.running=false;keepAwake(false)}else{cur.running=true;cur.endAt=Date.now()+cur.remain*1000;keepAwake(true)}session()};
+  $('#fin').onclick=()=>{cur.running=false;finish()};
+  const tg=$('#tog');if(tg)tg.onclick=e=>{e.preventDefault();cur.showTime=!cur.showTime;session()};
+  app.querySelectorAll('[data-n]').forEach(t=>t.oninput=()=>cur.notes[t.dataset.n]=t.value);
+  app.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ok;cur.done[i]=!cur.done[i];session();const nx=app.querySelector(`.step[data-i="${firstOpen()}"]`);if(nx)nx.scrollIntoView({block:'center',behavior:'smooth'})});
+  const ln=$('#ln');if(ln)ln.oninput=()=>cur.notes.lect=ln.value;
+  const pf=$('#pf'),pt=$('#pt');if(pf){pf.oninput=()=>cur.pages.from=pf.value;pt.oninput=()=>cur.pages.to=pt.value}
+  $('#pk').onsubmit=e=>{e.preventDefault();const v=$('#pkt').value.trim();if(!v)return;cur.distr.push(v);S.parked.unshift({t:v,done:false,at:Date.now()});save();toast('Estacionado. Sigue con lo tuyo.');session()};
+}
+function firstOpen(){const m=MODES[cur.mode];if(!m.steps)return -1;const i=m.steps.findIndex((_,k)=>!cur.done[k]);return i<0?-1:i}
+
+function endSheet(){
+  const m=MODES[cur.mode];const sh=$('#sheet');
+  let html;
+  if(cur.phase==='break'){html=`<h2>Terminó la pausa</h2><p class="mute">¿Volvemos?</p>
+    <button class="btn-main" data-a="focus">Otro bloque de ${cur.planned} min</button><button class="btn-ghost" data-a="end" style="width:100%">Terminar y reflexionar</button>`}
+  else if(cur.five){html=`<h2>¡Arrancaste!</h2><p class="mute">Lo más difícil ya pasó. ¿Sigues un rato más?</p>
+    <button class="btn-main" data-a="more20">Sigo 20 minutos más</button><button data-a="more10" style="width:100%">10 minutos más</button><button class="btn-ghost" data-a="end" style="width:100%">Aquí paro, reflexionar</button>`}
+  else{html=`<h2>${m.prayer?'Gracias, Señor':'Tiempo cumplido'}</h2><p class="mute">${m.prayer?'Quédate un momento en silencio antes de levantarte.':'Buen trabajo. ¿Qué sigue?'}</p>
+    ${cur.mode==='estudio'?`<button class="btn-main" data-a="break">Pausa de ${m.brk} min</button>`:''}
+    <button ${cur.mode==='estudio'?'':'class="btn-main"'} data-a="end" style="width:100%">Terminar y reflexionar</button>
+    <button class="btn-ghost" data-a="more5" style="width:100%">5 minutos más</button>`}
+  $('#sheetBody').innerHTML=html;sh.classList.add('open');
+  sh.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{sh.classList.remove('open');const a=b.dataset.a;
+    const add=min=>{cur.phase='focus';cur.remain=min*60;cur.planned=min;cur.endAt=Date.now()+min*1000*60;cur.running=true;keepAwake(true);session()};
+    if(a==='end')return finish();
+    if(a==='break'){cur.phase='break';cur.breaks++;cur.remain=m.brk*60;cur.endAt=Date.now()+cur.remain*1000;cur.running=true;return session()}
+    if(a==='focus')return add(cur.planned);
+    if(a==='more20'){cur.five=false;return add(20)}
+    if(a==='more10'){cur.five=false;return add(10)}
+    if(a==='more5')return add(5);
+  });
+}
+function finish(){clearInterval(tick);keepAwake(false);cur.end=Date.now();cur.reflect={a:'',b:'',c:'',focus:0};view='reflect';render()}
+
+/* ---------- Reflexión ---------- */
+function reflect(){
+  const m=MODES[cur.mode];const r=cur.reflect;
+  app.innerHTML=`
+  <p class="sm" style="margin:0;color:${m.c};font-weight:600">${m.n} · ${Math.max(1,Math.round(cur.secs/60))} min de foco</p>
+  <h2 style="margin:6px 0 4px">${m.prayer?'Un breve examen':'Mirar lo vivido'}</h2>
+  <p class="mute" style="margin:0 0 16px">Tres preguntas cortas. Es lo que hace que la próxima vez salga mejor.</p>
+  <form id="rf" class="stack">
+    ${m.q.map((q,i)=>`<div><label for="q${i}">${q}</label><textarea id="q${i}">${esc(r['abc'[i]])}</textarea></div>`).join('')}
+    <div><label>${m.prayer?'¿Qué tan presente estuve?':'¿Qué tan concentrado estuve?'}</label>
+      <div class="stars">${[1,2,3,4,5].map(n=>`<button type="button" data-s="${n}" class="${r.focus===n?'on':''}" aria-label="${n} de 5">${n}</button>`).join('')}</div></div>
+    <button class="btn-main">Guardar</button>
+    <button type="button" class="btn-ghost" id="skip" style="width:100%">Guardar sin reflexión</button>
+  </form>`;
+  const keep=()=>{['a','b','c'].forEach((k,i)=>r[k]=$('#q'+i).value)};
+  app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{keep();r.focus=+b.dataset.s;reflect()});
+  const store=()=>{const {running,remain,endAt,phase,showTime,...rest}=cur;S.sessions.unshift(rest);save();cur=null;toast('Sesión guardada');go('home')};
+  $('#rf').onsubmit=e=>{e.preventDefault();keep();store()};
+  $('#skip').onclick=store;
+}
+
+/* ---------- Camino (historial) ---------- */
+function sessionText(s){
+  const m=MODES[s.mode];let t=`${m.n} — ${s.intent}\n${new Date(s.start).toLocaleString('es-CO')} · ${Math.max(1,Math.round((s.secs||0)/60))} min\n`;
+  if(m.steps)m.steps.forEach((st,i)=>{if(s.notes&&s.notes[i])t+=`\n${st}\n${s.notes[i]}\n`});
+  if(s.pages&&(s.pages.from||s.pages.to))t+=`\nPáginas: ${s.pages.from||'?'} a ${s.pages.to||'?'}\n`;
+  if(s.notes&&s.notes.lect)t+=`\nApuntes:\n${s.notes.lect}\n`;
+  if(s.reflect&&(s.reflect.a||s.reflect.b||s.reflect.c)){t+='\nReflexión:\n';m.q.forEach((q,i)=>{const v=s.reflect['abc'[i]];if(v)t+=`${q}\n${v}\n`})}
+  return t;
+}
+function hist(){
+  const now=new Date(),since=new Date(now.getFullYear(),now.getMonth(),1).getTime();
+  const month=S.sessions.filter(s=>s.start>=since);
+  const tot={};month.forEach(s=>tot[s.mode]=(tot[s.mode]||0)+(s.secs||0)/60);
+  const max=Math.max(1,...Object.values(tot));
+  const days=new Set(S.sessions.map(s=>dayKey(s.start)));let streak=0;const d=new Date();
+  if(!days.has(dayKey(d)))d.setDate(d.getDate()-1);
+  while(days.has(dayKey(d))){streak++;d.setDate(d.getDate()-1)}
+  const foc=S.sessions.filter(s=>s.reflect&&s.reflect.focus).slice(0,10);
+  const avg=foc.length?(foc.reduce((a,s)=>a+s.reflect.focus,0)/foc.length).toFixed(1):'–';
+  app.innerHTML=`
+  <h1 style="margin-bottom:6px">Tu camino</h1>
+  <p class="mute" style="margin:0 0 18px">${streak?`${streak} ${streak===1?'día':'días'} seguidos con al menos una sesión.`:'Cada día es un buen día para volver.'} Concentración promedio reciente: <b>${avg}</b>/5.</p>
+  <div class="card" style="margin-bottom:14px"><h3>Este mes</h3>
+    ${month.length?`<div class="bars">${Object.entries(MODES).map(([k,m])=>`<div class="b"><span>${m.n}</span><div class="track"><div class="fill" style="width:${(tot[k]||0)/max*100}%;background:${m.c}"></div></div><span class="n">${Math.round(tot[k]||0)} min</span></div>`).join('')}</div>`:`<p class="empty">Aún no hay sesiones este mes.</p>`}
+  </div>
+  <div class="card hist"><h3>Sesiones</h3>
+    ${S.sessions.length?S.sessions.slice(0,60).map((s,i)=>{const m=MODES[s.mode];return `<details><summary><span><b style="color:${m.c}">${m.n}</b> · ${esc(s.intent)}</span><span class="mute sm" style="white-space:nowrap">${new Date(s.start).toLocaleDateString('es-CO',{day:'numeric',month:'short'})}</span></summary>
+      <div class="det">${esc(sessionText(s))}</div>
+      <div class="row" style="margin-top:10px"><button class="btn-ghost sm" data-cp="${i}">Copiar texto</button><button class="btn-ghost sm" data-del="${i}">Borrar</button></div></details>`}).join(''):`<p class="empty">Aquí aparecerán tus sesiones, con los apuntes de cada homilía o charla.</p>`}
+  </div>`;
+  app.querySelectorAll('[data-cp]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(sessionText(S.sessions[+b.dataset.cp]));toast('Copiado')}catch(e){toast('No se pudo copiar')}});
+  app.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(b.dataset.sure){S.sessions.splice(+b.dataset.del,1);save();hist()}else{b.dataset.sure=1;b.textContent='¿Seguro? Toca de nuevo'}});
+}
+
+/* ---------- Pendientes ---------- */
+function park(){
+  app.innerHTML=`
+  <h1 style="margin-bottom:6px">Pendientes</h1>
+  <p class="mute" style="margin:0 0 18px">Lo que estacionaste para no distraerte. Ahora sí, a su debido tiempo.</p>
+  <div class="card park">
+    <form id="np" class="row"><input type="text" id="npt" placeholder="Agregar un pendiente" style="flex:1 1 200px"><button style="flex:0 0 auto">Agregar</button></form>
+    ${S.parked.length?`<ul>${S.parked.map((p,i)=>`<li class="${p.done?'done':''}"><input type="checkbox" data-i="${i}" ${p.done?'checked':''} aria-label="Hecho"><span style="flex:1">${esc(p.t)}</span><span class="sm mute" style="white-space:nowrap">${new Date(p.at).toLocaleDateString('es-CO',{day:'numeric',month:'short'})}</span></li>`).join('')}</ul>
+    <button class="btn-ghost sm" id="clr" style="margin-top:12px">Quitar los hechos</button>`:`<p class="empty">Nada pendiente. Paz.</p>`}
+  </div>`;
+  $('#np').onsubmit=e=>{e.preventDefault();const v=$('#npt').value.trim();if(!v)return;S.parked.unshift({t:v,done:false,at:Date.now()});save();park()};
+  app.querySelectorAll('[data-i]').forEach(c=>c.onchange=()=>{S.parked[+c.dataset.i].done=c.checked;save();park()});
+  const c=$('#clr');if(c)c.onclick=()=>{S.parked=S.parked.filter(p=>!p.done);save();park()};
+}
+
+/* ---------- Ajustes ---------- */
+function set(){
+  app.innerHTML=`
+  <h1 style="margin-bottom:18px">Ajustes</h1>
+  <div class="card stack">
+    <div><label for="nm">¿Cómo te llamo?</label><input type="text" id="nm" value="${esc(S.name)}" placeholder="Tu nombre"></div>
+    <div class="row"><span style="flex:1">Campana al iniciar y terminar</span><button class="chip ${S.sound?'on':''}" id="snd">${S.sound?'Sí':'No'}</button></div>
+    <div class="row"><span style="flex:1">Mantener la pantalla encendida durante la sesión</span><button class="chip ${S.wake?'on':''}" id="wk">${S.wake?'Sí':'No'}</button></div>
+    <button class="btn-ghost" id="test">Probar la campana</button>
+  </div>
+  <div class="card stack" style="margin-top:14px"><h3>Copia de seguridad</h3>
+    <p class="sm mute" style="margin:0">Tus datos se guardan solo en este dispositivo. Para pasarlos a otro (del celular a la tablet), copia el respaldo aquí y pégalo allá.</p>
+    <button id="exp">Copiar respaldo</button>
+    <textarea id="imp" placeholder="Pega aquí un respaldo para restaurarlo"></textarea>
+    <button class="btn-ghost" id="impb">Restaurar respaldo</button>
+  </div>
+  <p class="sm mute" style="text-align:center;margin-top:20px">Statio · <i>estar en tu puesto</i></p>`;
+  $('#nm').oninput=e=>{S.name=e.target.value.trim();save()};
+  $('#snd').onclick=()=>{S.sound=!S.sound;save();set()};
+  $('#wk').onclick=()=>{S.wake=!S.wake;save();set()};
+  $('#test').onclick=()=>{const o=S.sound;S.sound=true;bell(1);S.sound=o};
+  $('#exp').onclick=async()=>{const t=JSON.stringify(S);try{await navigator.clipboard.writeText(t);toast('Respaldo copiado')}catch(e){$('#imp').value=t;toast('Cópialo del cuadro de abajo')}};
+  $('#impb').onclick=()=>{try{const d=JSON.parse($('#imp').value);if(!Array.isArray(d.sessions))throw 0;S=Object.assign({},blank,d);save();toast('Respaldo restaurado');go('home')}catch(e){toast('Ese texto no es un respaldo válido')}};
+}
+
+render();
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+}
+</script>
+</body>
+</html>
